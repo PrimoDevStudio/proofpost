@@ -1,0 +1,13 @@
+services:
+  proofpost:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PROOFPOST_PUBLIC_URL: http://localhost:8080
+    volumes:
+      - proofpost-data:/data
+    restart: unless-stopped
+
+volumes:
+  proofpost-data:

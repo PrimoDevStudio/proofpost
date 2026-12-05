@@ -1,0 +1,8 @@
+/bin
+/data
+/demo-data
+/web/dist/*
+!/web/dist/.gitkeep
+*.db
+*.db-*
+.DS_Store
