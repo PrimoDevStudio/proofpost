@@ -29,7 +29,7 @@ async function logout() {
   <div class="shell">
     <header class="top">
       <div class="bar">
-        <NuxtLink to="/" class="brand">ProofPost</NuxtLink>
+        <NuxtLink to="/" class="brand"><img src="/favicon.svg" alt="" width="26" height="26">ProofPost</NuxtLink>
         <nav>
           <NuxtLink v-for="l in links" :key="l.to" :to="l.to" :class="{ on: active(l.to) }" :aria-current="active(l.to) ? 'page' : undefined">
             {{ l.label }}
@@ -58,7 +58,7 @@ async function logout() {
 .shell { min-height: 100vh; display: flex; flex-direction: column; }
 .top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
 .bar { padding: 0 28px; min-height: 58px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-.brand { font-family: var(--display); font-weight: 700; font-size: 18px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; gap: 9px; }
 nav { display: flex; gap: 20px; flex-wrap: wrap; }
 nav a { color: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding: 18px 0; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 nav a:hover { color: var(--ink); }

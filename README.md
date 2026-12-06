@@ -1,4 +1,9 @@
-# ProofPost
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
+    <img src="docs/logo/logo-light.svg" alt="ProofPost" height="48">
+  </picture>
+</h1>
 
 Collect testimonials from your customers and show them on your website. Send a link, the customer writes a few words or records a short video on their phone, you approve it, and it appears on your site through a small embed.
 
