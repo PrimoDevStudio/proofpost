@@ -45,6 +45,9 @@ Settings come from the environment:
   PROOFPOST_PUBLIC_URL    public base URL, e.g. https://reviews.example.com
   PROOFPOST_TRUST_PROXY   set to 1 behind a reverse proxy
   PROOFPOST_MAX_VIDEO_MB  largest video upload in MB (default 100)
+  PROOFPOST_DEMO          set to 1 for a public demo: wipes the data folder and loads
+                          demo data on start, turns off video uploads, restarts at 03:00 UTC
+  PORT                    used as the port when PROOFPOST_ADDR is not set
 `
 
 func main() {
@@ -106,6 +109,12 @@ func secret() (string, error) {
 
 func serve() error {
 	log := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	demoMode := os.Getenv("PROOFPOST_DEMO") == "1" || os.Getenv("PROOFPOST_DEMO") == "true"
+	if demoMode {
+		if err := resetDemo(); err != nil {
+			return fmt.Errorf("demo reset: %w", err)
+		}
+	}
 	st, err := openStore()
 	if err != nil {
 		return err
@@ -130,6 +139,7 @@ func serve() error {
 	srv.PublicURL = os.Getenv("PROOFPOST_PUBLIC_URL")
 	srv.TrustProxy = os.Getenv("PROOFPOST_TRUST_PROXY") == "1"
 	srv.EmbedScript = widget.Script
+	srv.Demo = demoMode
 	if mb, err := strconv.ParseInt(os.Getenv("PROOFPOST_MAX_VIDEO_MB"), 10, 64); err == nil && mb > 0 {
 		srv.MaxVideoMB = mb
 	}
@@ -140,8 +150,21 @@ func serve() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go srv.Work(ctx)
+	if demoMode {
+		// Exit at the nightly reset time; the host restarts the process,
+		// which reloads the demo data.
+		go func() {
+			wait := time.Until(nextReset(time.Now().UTC()))
+			select {
+			case <-time.After(wait):
+				log.Info("nightly demo reset: restarting")
+				stop()
+			case <-ctx.Done():
+			}
+		}()
+	}
 
-	addr := env("PROOFPOST_ADDR", ":8080")
+	addr := env("PROOFPOST_ADDR", ":"+env("PORT", "8080"))
 	httpSrv := &http.Server{
 		Addr:              addr,
 		Handler:           srv.Handler(),

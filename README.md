@@ -94,6 +94,8 @@ New approvals show up without changing the snippet. For site builders that only 
 | `PROOFPOST_TRUST_PROXY` | | Set to `1` behind a reverse proxy so the real client address is used for rate limiting |
 | `PROOFPOST_MAX_VIDEO_MB` | `100` | Largest video upload |
 | `PROOFPOST_PASSWORD` | | Lets `proofpost user add` and `user password` run without the prompt |
+| `PROOFPOST_DEMO` | | `1` for a public demo, see below |
+| `PORT` | | Used as the port when `PROOFPOST_ADDR` is not set, as on Railway |
 
 All of them are in `.env.example`. Docker Compose picks up a `.env` file next to `compose.yaml`.
 
@@ -105,6 +107,17 @@ proofpost user password --email you@example.com
 ```
 
 Back up by copying the data folder.
+
+## Deploying on Railway
+
+`railway.json` builds the Docker image and checks `/healthz`.
+
+1. New service from this repo.
+2. Add a volume mounted at `/data`, and set `RAILWAY_RUN_UID=0` (Railway volumes are owned by root and the image runs as an unprivileged user).
+3. Set `PROOFPOST_PUBLIC_URL` to the service's URL and `PROOFPOST_TRUST_PROXY=1`.
+4. Open the URL and create the first account.
+
+For a public demo, set `PROOFPOST_DEMO=1` instead of creating an account. The data folder is wiped and the demo business is loaded on every start, the login page fills in the demo account, video uploads are turned off (everyone shares one login), and the process restarts itself at 03:00 UTC to start fresh.
 
 ## How it fits together
 

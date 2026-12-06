@@ -37,8 +37,11 @@ type Server struct {
 	MaxVideoMB  int64
 	// Submissions allowed per address per hour on the public form.
 	SubmitLimit int
-	Log         *slog.Logger
-	Now         func() time.Time
+	// Demo turns off video uploads, since a public demo shares one login,
+	// and tells the login page to show the demo account.
+	Demo bool
+	Log  *slog.Logger
+	Now  func() time.Time
 
 	jobs   chan int64
 	logins attempts

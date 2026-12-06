@@ -15,7 +15,7 @@ func (s *Server) setupStatus(w http.ResponseWriter, r *http.Request) {
 		s.writeStoreError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]bool{"needsSetup": n == 0})
+	writeJSON(w, http.StatusOK, map[string]bool{"needsSetup": n == 0, "demo": s.Demo})
 }
 
 // setup creates the first account on a fresh install. Once any account

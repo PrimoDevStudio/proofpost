@@ -7,10 +7,16 @@ const email = ref('')
 const password = ref('')
 const error = ref('')
 const busy = ref(false)
+const demo = ref(false)
 
 onMounted(async () => {
-  const s = await api.get<{ needsSetup: boolean }>('/api/setup', { auth: false })
+  const s = await api.get<{ needsSetup: boolean, demo?: boolean }>('/api/setup', { auth: false })
   if (s.needsSetup) await navigateTo('/setup')
+  demo.value = !!s.demo
+  if (demo.value) {
+    email.value = 'demo@example.com'
+    password.value = 'proofpost-demo'
+  }
 })
 
 async function submit() {
@@ -33,6 +39,7 @@ async function submit() {
     <form class="card box" @submit.prevent="submit">
       <span class="brand">ProofPost</span>
       <h1>Log in</h1>
+      <p v-if="demo" class="notice">This is a public demo, filled in for you. Everything resets at 03:00 UTC, and video uploads are off.</p>
       <p v-if="error" class="notice bad" role="alert">{{ error }}</p>
       <div class="field">
         <label for="email">Email</label>
@@ -43,7 +50,7 @@ async function submit() {
         <input id="password" v-model="password" class="input" type="password" autocomplete="current-password" required>
       </div>
       <button class="btn primary" :disabled="busy">{{ busy ? 'Logging in' : 'Log in' }}</button>
-      <p class="muted small">Forgot it? Run <code>proofpost user password</code> on the server.</p>
+      <p v-if="!demo" class="muted small">Forgot it? Run <code>proofpost user password</code> on the server.</p>
     </form>
   </div>
 </template>

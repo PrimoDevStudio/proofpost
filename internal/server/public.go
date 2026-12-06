@@ -42,7 +42,7 @@ func (s *Server) publicSpace(w http.ResponseWriter, r *http.Request) {
 	out := publicSpace{
 		Slug: sp.Slug, Name: sp.Name, Location: sp.Location, BrandColor: sp.BrandColor, Accent: sp.Accent,
 		Heading: sp.Heading, Intro: sp.Intro, Prompt: sp.Prompt, LocationLabel: sp.LocationLabel,
-		AllowVideo: sp.AllowVideo && s.Media != nil, MaxVideoSeconds: sp.MaxVideoSeconds, MaxVideoMB: s.MaxVideoMB,
+		AllowVideo: sp.AllowVideo && s.Media != nil && !s.Demo, MaxVideoSeconds: sp.MaxVideoSeconds, MaxVideoMB: s.MaxVideoMB,
 		ThankYou: sp.ThankYou, ConsentText: sp.ConsentText(),
 	}
 	if code := r.URL.Query().Get("r"); code != "" {
@@ -113,7 +113,7 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if t.Kind == store.KindVideo {
-		if !sp.AllowVideo || s.Media == nil {
+		if !sp.AllowVideo || s.Media == nil || s.Demo {
 			writeError(w, http.StatusBadRequest, "Video testimonials are switched off.")
 			return
 		}

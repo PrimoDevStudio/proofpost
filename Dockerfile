@@ -18,7 +18,7 @@ FROM alpine:3.21
 RUN apk add --no-cache ffmpeg ca-certificates && adduser -D -H proofpost && mkdir /data && chown proofpost /data
 COPY --from=build /proofpost /usr/local/bin/proofpost
 USER proofpost
-ENV PROOFPOST_DATA=/data PROOFPOST_ADDR=:8080
+ENV PROOFPOST_DATA=/data
 VOLUME /data
 EXPOSE 8080
 ENTRYPOINT ["proofpost"]

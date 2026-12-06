@@ -400,3 +400,21 @@ func TestLoginThrottle(t *testing.T) {
 }
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
+
+func TestDemoModeTurnsOffVideo(t *testing.T) {
+	e := setup(t)
+	e.signIn()
+	e.srv.Demo = true
+
+	_, page := e.do("GET", "/api/public/spaces/"+e.space.Slug, nil)
+	if page["allowVideo"] != false {
+		t.Fatalf("allowVideo = %v in demo mode", page["allowVideo"])
+	}
+	res, _ := e.submit(map[string]string{"kind": "video", "name": "Marco", "consent": "yes"}, webm())
+	if res.StatusCode != http.StatusBadRequest {
+		t.Fatalf("video upload in demo mode = %d", res.StatusCode)
+	}
+	if _, status := e.do("GET", "/api/setup", nil); status["demo"] != true {
+		t.Fatalf("setup status = %v", status)
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"time"
@@ -197,4 +198,28 @@ func contains(list []string, v string) bool {
 		}
 	}
 	return false
+}
+
+// resetDemo empties the data folder and loads the demo data again.
+func resetDemo() error {
+	dir := dataDir()
+	entries, err := os.ReadDir(dir)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	for _, e := range entries {
+		if err := os.RemoveAll(filepath.Join(dir, e.Name())); err != nil {
+			return err
+		}
+	}
+	return demo()
+}
+
+// nextReset is the next 03:00 UTC after now.
+func nextReset(now time.Time) time.Time {
+	t := time.Date(now.Year(), now.Month(), now.Day(), 3, 0, 0, 0, time.UTC)
+	if !t.After(now) {
+		t = t.AddDate(0, 0, 1)
+	}
+	return t
 }
