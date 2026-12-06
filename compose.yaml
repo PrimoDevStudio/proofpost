@@ -3,8 +3,12 @@ services:
     build: .
     ports:
       - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
     environment:
-      PROOFPOST_PUBLIC_URL: http://localhost:8080
+      PROOFPOST_DATA: /data
+      PROOFPOST_PUBLIC_URL: ${PROOFPOST_PUBLIC_URL:-http://localhost:8080}
     volumes:
       - proofpost-data:/data
     restart: unless-stopped

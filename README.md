@@ -93,6 +93,9 @@ New approvals show up without changing the snippet. For site builders that only 
 | `PROOFPOST_PUBLIC_URL` | | Public base URL. Used in widget media links and to mark the session cookie secure. |
 | `PROOFPOST_TRUST_PROXY` | | Set to `1` behind a reverse proxy so the real client address is used for rate limiting |
 | `PROOFPOST_MAX_VIDEO_MB` | `100` | Largest video upload |
+| `PROOFPOST_PASSWORD` | | Lets `proofpost user add` and `user password` run without the prompt |
+
+All of them are in `.env.example`. Docker Compose picks up a `.env` file next to `compose.yaml`.
 
 Accounts are managed from the command line:
 
