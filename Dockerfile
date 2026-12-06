@@ -19,7 +19,6 @@ RUN apk add --no-cache ffmpeg ca-certificates && adduser -D -H proofpost && mkdi
 COPY --from=build /proofpost /usr/local/bin/proofpost
 USER proofpost
 ENV PROOFPOST_DATA=/data
-VOLUME /data
 EXPOSE 8080
 ENTRYPOINT ["proofpost"]
 CMD ["serve"]
