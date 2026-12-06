@@ -110,7 +110,7 @@ Back up by copying the data folder.
 
 ## Deploying on Railway
 
-`railway.json` builds the Docker image and checks `/healthz`.
+The service builds from the `Dockerfile`; set the health check path to `/healthz`.
 
 1. New service from this repo.
 2. Add a volume mounted at `/data`, and set `RAILWAY_RUN_UID=0` (Railway volumes are owned by root and the image runs as an unprivileged user).
