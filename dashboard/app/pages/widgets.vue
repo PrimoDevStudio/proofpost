@@ -85,7 +85,7 @@ onMounted(async () => {
 
 async function create() {
   const w = await api.post<Widget>(`/api/spaces/${space.value!.id}/widgets`, {
-    name: `Widget ${widgets.value.length + 1}`, kind: 'wall', autoAdd: false,
+    name: `Widget ${widgets.value.length + 1}`, kind: 'wall', autoAdd: true,
   })
   widgets.value.push(w)
   await select(w.id)

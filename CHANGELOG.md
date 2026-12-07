@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-12-07
+
+- A new widget starts with every testimonial you have already approved, and adds new approvals automatically. Before, a widget made after approving stayed empty until each testimonial was ticked in the inbox.
+- Switching "Add new approvals automatically" on for an existing widget catches it up with what is already approved.
+
 ## 1.0.0 - 2026-12-06
 
 First release.

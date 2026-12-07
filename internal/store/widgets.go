@@ -141,6 +141,13 @@ func (s *Store) CreateWidget(ctx context.Context, w Widget) (Widget, error) {
 		return Widget{}, wrap("create widget", err)
 	}
 	id, _ := res.LastInsertId()
+	// A widget made after testimonials were approved should not start empty:
+	// with auto-add on, it begins with everything already approved.
+	if w.AutoAdd {
+		if err := s.fillWithApproved(ctx, id); err != nil {
+			return Widget{}, err
+		}
+	}
 	return s.Widget(ctx, id)
 }
 
@@ -148,14 +155,21 @@ func (s *Store) UpdateWidget(ctx context.Context, w Widget) (Widget, error) {
 	if err := w.normalise(); err != nil {
 		return Widget{}, err
 	}
+	var wasAuto bool
+	if err := s.db.QueryRowContext(ctx, `SELECT auto_add FROM widgets WHERE id = ?`, w.ID).Scan(&wasAuto); err != nil {
+		return Widget{}, ErrNotFound
+	}
 	settings, _ := json.Marshal(w.Settings)
-	res, err := s.db.ExecContext(ctx, `UPDATE widgets SET name = ?, kind = ?, auto_add = ?, settings = ? WHERE id = ?`,
-		w.Name, w.Kind, boolInt(w.AutoAdd), string(settings), w.ID)
-	if err != nil {
+	if _, err := s.db.ExecContext(ctx, `UPDATE widgets SET name = ?, kind = ?, auto_add = ?, settings = ? WHERE id = ?`,
+		w.Name, w.Kind, boolInt(w.AutoAdd), string(settings), w.ID); err != nil {
 		return Widget{}, wrap("update widget", err)
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return Widget{}, ErrNotFound
+	// Switching auto-add on catches the widget up with what is already approved.
+	// Saving other settings later leaves hand-made removals alone.
+	if w.AutoAdd && !wasAuto {
+		if err := s.fillWithApproved(ctx, w.ID); err != nil {
+			return Widget{}, err
+		}
 	}
 	return s.Widget(ctx, w.ID)
 }
@@ -281,4 +295,12 @@ func (s *Store) Feed(ctx context.Context, w Widget) (WidgetFeed, error) {
 		feed.Average = float64(int(*avg*10+0.5)) / 10
 	}
 	return feed, nil
+}
+
+func (s *Store) fillWithApproved(ctx context.Context, widgetID int64) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT OR IGNORE INTO widget_items (widget_id, testimonial_id)
+		SELECT w.id, t.id FROM widgets w JOIN testimonials t ON t.space_id = w.space_id
+		WHERE w.id = ? AND t.status = ?`, widgetID, StatusApproved)
+	return wrap("fill widget", err)
 }

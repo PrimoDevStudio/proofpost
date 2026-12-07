@@ -93,6 +93,43 @@ func TestApprovingAddsToAutoWidgetsOnce(t *testing.T) {
 	}
 }
 
+func TestNewAutoWidgetStartsWithApprovedTestimonials(t *testing.T) {
+	ctx := context.Background()
+	s, sp := newStore(t)
+	approved, _ := s.AddTestimonial(ctx, text(sp, "Hannah K.", "Came the same afternoon.", 5))
+	s.SetStatus(ctx, approved.ID, StatusApproved)
+	pending, _ := s.AddTestimonial(ctx, text(sp, "Owen P.", "Still waiting on the invoice.", 3))
+
+	wall, err := s.CreateWidget(ctx, Widget{SpaceID: sp.ID, Name: "Wall", Kind: WidgetWall, AutoAdd: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if wall.Items != 1 {
+		t.Fatalf("items = %d, want only the approved one", wall.Items)
+	}
+	manual, _ := s.CreateWidget(ctx, Widget{SpaceID: sp.ID, Name: "Hand picked", Kind: WidgetCard})
+	if manual.Items != 0 {
+		t.Fatalf("manual widget items = %d", manual.Items)
+	}
+	if tm, _ := s.Testimonial(ctx, pending.ID); len(tm.Widgets) != 0 {
+		t.Fatalf("pending testimonial landed in %v", tm.Widgets)
+	}
+
+	// Turning auto-add on later catches up; saving again does not undo a removal.
+	manual.AutoAdd = true
+	manual, _ = s.UpdateWidget(ctx, manual)
+	if manual.Items != 1 {
+		t.Fatalf("after switching auto-add on, items = %d", manual.Items)
+	}
+	none := []int64{wall.ID}
+	s.PatchTestimonial(ctx, approved.ID, Patch{Widgets: &none})
+	manual.Name = "Renamed"
+	manual, _ = s.UpdateWidget(ctx, manual)
+	if manual.Items != 0 {
+		t.Fatalf("saving re-added a removed testimonial, items = %d", manual.Items)
+	}
+}
+
 func TestWidgetsFromOtherSpacesAreIgnored(t *testing.T) {
 	ctx := context.Background()
 	s, sp := newStore(t)
